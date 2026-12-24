@@ -1,0 +1,13 @@
+dataset/
+models/
+captures/
+results/
+rapport.docx
+__pycache__/
+.venv/
+infos.json
+.env
+*.pyc
+.vscode/
+.idea/
+infos.json
