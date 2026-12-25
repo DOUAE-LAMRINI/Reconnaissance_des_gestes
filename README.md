@@ -1,9 +1,4 @@
 # ✋ Reconnaissance des gestes de la main
-
-<p align="center">
-  <img src="assets/cover_template.png" alt="Hand Gesture Recognition" width="700"/>
-</p>
-
 <p align="center">
   <b>Un système intelligent de reconnaissance des gestes de la main en temps réel.</b>
   <br/>
