@@ -308,16 +308,7 @@ Plusieurs pistes peuvent être explorées pour améliorer le système :
 - Optimiser les performances de l'application en temps réel.
 - Évaluer la généralisation sur des participants et des environnements supplémentaires.
 
-## 👩‍💻 Réalisé par
-
-**Douae Lamrini**
-
-Étudiante ingénieure en Intelligence Artificielle  
-École Nationale de l'Intelligence Artificielle et du Digital – Berkane (ENIAD)
-
-🔗 **GitHub :** [DOUAE-LAMRINI](https://github.com/DOUAE-LAMRINI)
-
----
+## 👩‍💻 Réalisé par **Douae Lamrini & Alae Hmimina**
 
 <p align="center">
   <b>✨ Explorer. Expérimenter. Reconnaître.</b>
