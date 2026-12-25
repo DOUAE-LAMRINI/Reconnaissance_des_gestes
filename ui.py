@@ -1,4 +1,3 @@
-"""Pastel OpenCV display helpers; processing images remain unchanged."""
 import cv2
 import numpy as np
 
@@ -12,7 +11,6 @@ HEADER_HEIGHT = 42
 
 
 def colorize_mask(mask):
-    """Render a binary mask in pink without changing the source mask."""
     if mask.ndim != 2:
         raise ValueError("Le masque à afficher doit être une image en niveaux de gris.")
     display = np.empty((*mask.shape, 3), dtype=np.uint8)
@@ -22,7 +20,6 @@ def colorize_mask(mask):
 
 
 def colorize_gray(image):
-    """Apply a subtle pink tint for display only."""
     if image.ndim == 2:
         gray = image
     elif image.ndim == 3 and image.shape[2] == 3:

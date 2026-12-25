@@ -1,6 +1,4 @@
-"""Étapes 1 à 7 : acquisition, ROI, segmentation, morphologie, contour, normalisation.
-Lancer `python preprocessing.py` : b = fond, s = captures pour le rapport, q = quitter."""
-from pathlib import Path
+﻿from pathlib import Path
 import cv2
 import numpy as np
 import config as C
@@ -10,7 +8,7 @@ import ui as UI
 def open_camera(index=0):
     cap = cv2.VideoCapture(index)
     if not cap.isOpened():
-        raise SystemExit("Erreur : impossible d'ouvrir la caméra.")
+        raise SystemExit("Erreur : impossible d'ouvrir la camÃ©ra.")
     cap.set(cv2.CAP_PROP_FRAME_WIDTH, C.FRAME_W)
     cap.set(cv2.CAP_PROP_FRAME_HEIGHT, C.FRAME_H)
     return cap
@@ -19,14 +17,13 @@ def open_camera(index=0):
 def read_frame(cap):
     ok, frame = cap.read()
     if not ok or frame is None:
-        raise RuntimeError("Image non acquise depuis la caméra.")
-    # Même taille et même effet miroir à la collecte et à l'inférence
+        raise RuntimeError("Image non acquise depuis la camÃ©ra.")
     return cv2.flip(cv2.resize(frame, (C.FRAME_W, C.FRAME_H)), 1)
 
 
 def extract_roi(frame):
     x1, y1, x2, y2 = C.ROI
-    return frame[y1:y2, x1:x2].copy()      # copie faite AVANT les annotations
+    return frame[y1:y2, x1:x2].copy()
 
 
 def preprocess(roi, k=C.BLUR_K):
@@ -47,7 +44,6 @@ def clean_mask(mask, k=C.MORPH_K):
 
 
 def extract_hand(mask, min_area=C.MIN_AREA):
-    """Plus grand contour externe -> (contour, silhouette recadrée), sinon (None, None)."""
     contours, _ = cv2.findContours(mask, cv2.RETR_EXTERNAL, cv2.CHAIN_APPROX_SIMPLE)
     if not contours:
         return None, None
@@ -56,13 +52,12 @@ def extract_hand(mask, min_area=C.MIN_AREA):
         return None, None
     region = np.zeros_like(mask)
     cv2.drawContours(region, [contour], -1, 255, thickness=cv2.FILLED)
-    silhouette = cv2.bitwise_and(mask, region)   # exclut les autres régions, garde les trous
+    silhouette = cv2.bitwise_and(mask, region)
     x, y, w, h = cv2.boundingRect(contour)
     return contour, silhouette[y:y + h, x:x + w]
 
 
 def normalize(silhouette, size=C.SIZE):
-    """Redimensionne en gardant le rapport L/H puis centre sur un fond noir size x size."""
     h, w = silhouette.shape
     scale = size / max(h, w)
     nw, nh = max(1, round(w * scale)), max(1, round(h * scale))
@@ -73,7 +68,6 @@ def normalize(silhouette, size=C.SIZE):
 
 
 def process(roi, background):
-    """Chaîne complète ; retourne toutes les images intermédiaires."""
     gray = preprocess(roi)
     difference, raw = segment(gray, background)
     mask = clean_mask(raw)
@@ -108,7 +102,6 @@ def annotate(frame, text):
 
 
 def save_stages(res, background, out="captures"):
-    """Captures des étapes + comparaison des paramètres T, gaussien et morphologie."""
     out = Path(out)
     out.mkdir(exist_ok=True)
     images = {"1_roi": res["roi"], "2_difference": res["difference"],
@@ -145,7 +138,7 @@ def main():
             frame = read_frame(cap)
             roi = extract_roi(frame)
             res = None
-            if background_bgr is not None:      # pas de segmentation avant calibration
+            if background_bgr is not None:
                 res = process(roi, preprocess(background_bgr))
                 UI.show_panel("difference", UI.colorize_gray(res["difference"]),
                               "DIFFERENCE ABSOLUE")
@@ -169,7 +162,7 @@ def main():
                 background_bgr = roi
             if key == ord("s") and res is not None:
                 save_stages(res, background_bgr)
-                print("Captures enregistrées dans captures/")
+                print("Captures enregistrÃ©es dans captures/")
     finally:
         cap.release()
         cv2.destroyAllWindows()

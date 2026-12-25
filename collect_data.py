@@ -1,7 +1,3 @@
-"""Étapes 8-9 : collecte du dataset.
-python collect_data.py --participant 1 --session 1
-b = fond | 1-5 = geste | p = participant suivant | espace = une image
-r = capture automatique | q = quitter"""
 import argparse
 import time
 from datetime import datetime
@@ -14,7 +10,6 @@ import ui as UI
 
 
 def is_duplicate(img, last):
-    """Moins de 3 % de pixels différents : image quasi identique."""
     return last is not None and np.mean(img != last) < 0.03
 
 
@@ -59,7 +54,6 @@ def main():
             elif key == ord("r"):
                 auto = not auto
             wanted = key == ord(" ") or (auto and time.time() - last_time > 0.5)
-            # Sauvegarde uniquement si une main est correctement segmentée
             if wanted and img is not None and not is_duplicate(img, last):
                 stamp = datetime.now().strftime("%Y%m%d_%H%M%S_%f")
                 name = f"p{participant:02d}_s{args.session}_{C.GESTURES[gesture]}_{stamp}.png"

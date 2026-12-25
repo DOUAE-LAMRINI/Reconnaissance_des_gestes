@@ -5,7 +5,7 @@ import numpy as np
 import preprocessing as P
 import features as F
 import ui as UI
-from app import Stabilizer
+from app import Stabilizer, average_fps
 
 
 class PreprocessingTests(unittest.TestCase):
@@ -74,6 +74,31 @@ class StabilizerTests(unittest.TestCase):
         for _ in range(4):
             self.assertIsNone(stabilizer.update("fist"))
         self.assertEqual(stabilizer.update("fist"), "fist")
+
+    def test_same_gesture_does_not_retrigger_until_hand_removal(self):
+        stabilizer = Stabilizer()
+
+        def present_gesture(gesture):
+            return [stabilizer.update(gesture) for _ in range(5)]
+
+        self.assertEqual(present_gesture("fist")[-1], "fist")
+        open_hand_results = present_gesture("open_hand")
+        self.assertEqual(open_hand_results.count("open_hand"), 1)
+        self.assertTrue(all(result is None for result in present_gesture("fist")))
+
+        self.assertIsNone(stabilizer.update(None))
+        self.assertEqual(present_gesture("fist")[-1], "fist")
+
+
+class PerformanceTests(unittest.TestCase):
+    def test_average_fps_uses_total_frames_over_elapsed_duration(self):
+        self.assertEqual(average_fps(60, 2.0), 30.0)
+
+    def test_average_fps_rejects_invalid_measurements(self):
+        for frame_count, duration in ((0, 1.0), (10, 0.0), (10, -1.0)):
+            with self.subTest(frame_count=frame_count, duration=duration):
+                with self.assertRaises(ValueError):
+                    average_fps(frame_count, duration)
 
 
 if __name__ == "__main__":

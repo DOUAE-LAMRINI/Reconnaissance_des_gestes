@@ -1,5 +1,3 @@
-"""Étapes 10-12 : pixels bruts, HOG et matrices.
-`python features.py` vérifie le dataset et crée results/matrices.npz + figure HOG."""
 import json
 import re
 from pathlib import Path
@@ -21,7 +19,6 @@ EXTRACTORS = {"pixels": pixel_features, "hog": hog_features}
 
 
 def validate_silhouette(image, path):
-    """Rejects malformed files and images that cannot represent a binary hand mask."""
     if image is None or image.shape != (C.SIZE, C.SIZE):
         raise ValueError(f"Image invalide (taille attendue {C.SIZE}x{C.SIZE}) : {path}")
     if not np.isin(image, (0, 255)).all():
@@ -47,7 +44,6 @@ def load_dataset(root="dataset"):
 
 
 def check_dataset(y, participants, paths):
-    """Effectifs par classe, nombre de sessions ; signale ce qui manque."""
     report, warnings = {}, []
     for p in (1, 2, 3):
         counts = {g: int(np.sum((participants == p) & (y == g))) for g in C.GESTURES}
@@ -75,7 +71,6 @@ def main():
     expected_shapes = ((len(y), 4096), (len(y), 1764))
     if X_pixels.shape != expected_shapes[0] or X_hog.shape != expected_shapes[1]:
         raise RuntimeError(
-            "Dimensions de caractéristiques inattendues : "
             f"pixels={X_pixels.shape}, HOG={X_hog.shape}, "
             f"attendues={expected_shapes}."
         )

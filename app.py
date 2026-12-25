@@ -1,7 +1,3 @@
-"""Étapes 16-18 et tests (section 8) : application temps réel + diaporama.
-python app.py --testeur connu|inconnu
-b = fond | s = capture | c = condition de test | 1-5 = noter un essai (geste attendu)
-0 = noter un essai « aucune main » | q = quitter"""
 import argparse
 import csv
 import json
@@ -20,25 +16,29 @@ CONDITIONS = ["normal", "rotation", "distance", "eclairage", "nouveau_fond", "sa
 
 
 class Stabilizer:
-    """5 dernières prédictions, majorité >= 3, une seule commande par nouveau geste."""
+    """Vote 3/5 ; chaque geste ne déclenche qu'une fois avant le retrait de la main."""
 
     def __init__(self):
         self.history = deque(maxlen=5)
         self.current = None
+        self.triggered = set()
 
     def update(self, prediction):
         """Retourne le geste à déclencher, sinon None. prediction=None : pas de main."""
         if prediction is None:
             self.history.clear()
-            self.current = None          # réarmement
+            self.current = None
+            self.triggered.clear()
             return None
         self.history.append(prediction)
         if len(self.history) < 5:
             return None
         label, count = Counter(self.history).most_common(1)[0]
-        if count >= 3 and label != self.current:
+        if count >= 3:
             self.current = label
-            return label
+            if label not in self.triggered:
+                self.triggered.add(label)
+                return label
         return None
 
 
@@ -94,6 +94,12 @@ def log_trial(row):
         writer.writerow(row)
 
 
+def average_fps(frame_count, duration_seconds):
+    if frame_count <= 0 or duration_seconds <= 0:
+        raise ValueError("Le nombre d'images et la durée doivent être positifs.")
+    return frame_count / duration_seconds
+
+
 def main():
     ap = argparse.ArgumentParser()
     ap.add_argument("--testeur", choices=["connu", "inconnu"], default="connu")
@@ -102,11 +108,12 @@ def main():
     model, extract = bundle["model"], F.EXTRACTORS[bundle["features"]]
     stabilizer, show = Stabilizer(), Slideshow()
     background, condition = None, 0
-    fps_total, fps_count = 0.0, 0
+    fps_count, fps_started = 0, None
     previous = time.perf_counter()
     cap = P.open_camera()
     try:
         while True:
+            frame_started = time.perf_counter()
             frame = P.read_frame(cap)
             roi = P.extract_roi(frame)
             res = None if background is None else P.process(roi, background)
@@ -128,8 +135,9 @@ def main():
             fps = 1 / max(now - previous, 1e-6)
             previous = now
             if background is not None:
-                fps_total += fps
                 fps_count += 1
+                if fps_started is None:
+                    fps_started = frame_started
             P.annotate(frame, f"{label} | FPS {fps:.0f} | {CONDITIONS[condition]}")
             UI.show_panel("webcam", frame, "RECONNAISSANCE EN TEMPS REEL")
             UI.show_panel("ROI", roi, "ZONE D'INTERET")
@@ -163,12 +171,16 @@ def main():
                            "attendu": expected, "reconnu": got})
                 print(expected, "->", got)
     finally:
+        fps_finished = time.perf_counter()
         cap.release()
         cv2.destroyAllWindows()
-        if fps_count:
+        if fps_count and fps_started is not None:
+            duration = fps_finished - fps_started
             Path("results").mkdir(exist_ok=True)
             Path("results/fps.json").write_text(json.dumps(
-                {"fps_moyen": fps_total / fps_count}), encoding="utf-8")
+                {"fps_moyen": average_fps(fps_count, duration),
+                 "nombre_images": fps_count,
+                 "duree_secondes": duration}), encoding="utf-8")
 
 
 if __name__ == "__main__":

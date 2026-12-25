@@ -21,7 +21,7 @@ def main():
     index = np.flatnonzero(test)
     if not len(index):
         raise SystemExit("Aucune image du participant de test.")
-    results, predictions = {}, {}
+    results, predictions, confusion_results = {}, {}, {}
     fig, axes = plt.subplots(2, 2, figsize=(11, 10))
     for ax, name in zip(axes.flat, MODELS):
         bundle = joblib.load(f"models/{name}.joblib")
@@ -38,7 +38,9 @@ def main():
                          "precision": precision, "recall": recall, "f1": f1,
                          "time_ms": ms}
         predictions[name] = preds
-        ConfusionMatrixDisplay(confusion_matrix(y[index], preds, labels=C.GESTURES),
+        matrix = confusion_matrix(y[index], preds, labels=C.GESTURES)
+        confusion_results[name] = matrix.tolist()
+        ConfusionMatrixDisplay(matrix,
                                display_labels=C.GESTURES).plot(
             ax=ax, colorbar=False, xticks_rotation=45, cmap="Blues")
         ax.set_title(f"{name} : {MODELS[name][0]} + {MODELS[name][1]}")
@@ -59,6 +61,9 @@ def main():
     fig.savefig("results/erreurs.png", dpi=150)
     results["_meta"] = {"n_test": int(len(index)), "errors_final": len(wrong)}
     Path("results/metrics.json").write_text(json.dumps(results, indent=2), encoding="utf-8")
+    Path("results/confusions.json").write_text(json.dumps(
+        {"labels": C.GESTURES, "matrices": confusion_results}, indent=2),
+        encoding="utf-8")
 
 
 if __name__ == "__main__":

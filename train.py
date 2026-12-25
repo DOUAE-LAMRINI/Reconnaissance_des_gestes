@@ -1,5 +1,3 @@
-"""Entraînement des modèles M1 à M4 avec un mode test temporaire."""
-
 from pathlib import Path
 import argparse
 import joblib
